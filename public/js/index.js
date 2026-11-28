@@ -3,6 +3,7 @@
 
 // Holding variables
 let attributeNumber = 0
+let id = ""
 
 // Make a select item nice
 $("#editSelector").select2()
@@ -234,7 +235,14 @@ function removeOption(button){
 }
 
 // Fill a section with data from a document
-function fillSection(key, data){
+async function fillSection(key, data){
+    // Note the ID if a language is being filled
+    if (Object.keys(data)[0] == "language"){
+        const idPull = await fetch(`/id?collection=languages&filter=language:${Object.values(data)[0]}`)
+        if (!idPull.ok) throw new Error(`Failed to retrieve ID for ${Object.values(data)[0]}`)
+        const pulled = await idPull.json()
+        id = pulled[0]._id
+    } else id = ""
     const keysValues = data == null ? null : Object.entries(data) 
     // Iterate over each key-value pair to fill the section
     for (let index = 0; index<keysValues.length; index++){
@@ -267,6 +275,7 @@ async function saveSection(){
     try {
         // Object to save
         const jsonExport = {}
+        if (id !== "") jsonExport._id = id
         // Collection reference
         const collection = document.querySelector("#toBeFilled h1").textContent
         // Iterate once for every item to save
@@ -298,6 +307,8 @@ async function saveSection(){
             }
             
         }
+
+        console.log(jsonExport)
 
         // Save to database
         const response = await fetch(`/save?${collection}`, {

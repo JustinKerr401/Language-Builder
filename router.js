@@ -157,6 +157,57 @@ router.get("/data", async (req, res) => {
     }
 })
 
+// Get the ID(s) of documents in a given collection
+router.get("/id", async (req, res) => {
+    //      /id?collection=morphemes&filter=language:Latin
+    try {
+        let data;
+
+        const { collection, filter } = req.query;
+
+        // Build filter object
+        const filterObject = {};
+        if (filter) {
+            filter.split(",").forEach(condition => {
+                const [field, value] = condition.split(":");
+                filterObject[field] = value;
+            });
+        }
+
+        // Execute query, different models for each
+        switch (collection) {
+            case "phonemes":
+                data = await Phoneme.find(filterObject).select("_id");
+                break;
+            case "phonotactics":
+                data = await Phonotactic.find(filterObject).select("_id");
+                break;
+            case "orthography":
+                data = await Orthography.find(filterObject).select("_id");
+                break;
+            case "graphemes":
+                data = await Grapheme.find(filterObject).select("_id");
+                break;
+            case "morphemes":
+                data = await Morpheme.find(filterObject).select("_id");
+                break;
+            case "words":
+                data = await Word.find(filterObject).select("_id");
+                break;
+            case "languages":
+                data = await Language.find(filterObject).select("_id");
+                break;
+            default:
+                return res.status(400).json({ error: "Invalid collection" });
+        }
+
+        res.json(data);
+
+    } catch (error) {
+        res.status(500).json({ error: error.message });
+    }
+});
+
 router.get("/collectionCheck", async (req, res) => {
     //      /collectionCheck?collection=___
     const collection = req.query.collection.at(-1) === "s" 
@@ -250,7 +301,7 @@ router.post("/save", async (req, res) => {
             
             case "languages":
                 Model = Language;
-                key = ["language"];
+                key = ["_id"]
                 break
 
             default:
