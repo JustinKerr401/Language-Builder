@@ -23,7 +23,9 @@
         <div id="controls">
             <h2>Filters:</h2>
             <select id="filterSelect"></select>
-            <input placeholder="Match elements to this value" list="theDatalist" id="filterInput">
+            <select id="filterInput">
+                <option>-- Filter Setter --</option>
+            </select>
             <button onclick="addFilter()">Add Filter</button>
         </div>
         <div id="filters">
@@ -41,10 +43,6 @@
             </tbody>
         </table>
     </main>
-
-    <datalist id="theDatalist">
-
-    </datalist>
 
     <!-- My scripts :) -->
     <script src="../js/inject_head.js"></script>

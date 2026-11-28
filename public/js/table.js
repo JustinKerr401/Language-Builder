@@ -2,18 +2,17 @@
 const table = document.querySelector("table")
 const filterSelect = document.getElementById("filterSelect")
 const filterInput = document.getElementById("filterInput")
-const theDatalist = document.getElementById("theDatalist")
 const filters = document.getElementById("filters")
 const collectionDisplayer = document.getElementById("collectionDisplayer")
 const count = document.getElementById("count")
 
 // Update input datalist
 filterSelect.addEventListener("change", ()   => {
-    buildDatalist()
+    buildFilters()
 })
 
-function buildDatalist(){
-    theDatalist.innerHTML = ""
+function buildFilters(){
+    filterInput.innerHTML = ""
     filterInput.value = ""
     // Get column from selector
     const column = filterSelect.value
@@ -24,12 +23,13 @@ function buildDatalist(){
     const values = [...document.querySelectorAll("table tr")]
         .slice(1)
         .map(row => row.cells[columnIndex]?.textContent.trim())
-    const newValues = [...new Set(values)]
+    let newValues = [...new Set(values)]
+    newValues = newValues.sort()
     newValues.forEach(value => {
         const option = document.createElement("option")
         option.value = value
         option.textContent = value
-        theDatalist.appendChild(option)
+        filterInput.appendChild(option)
     })
 }
 
@@ -149,7 +149,7 @@ async function buildTable(collection){
 
     })
     setCount()
-    buildDatalist()
+    buildFilters()
 }
 
     // Sort the table
