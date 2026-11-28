@@ -1,5 +1,8 @@
+// Import utils
+import utils from "./utils.js"
 
-
+// Make functions available for onclick
+window.showUser = showUser
 
 // Holding variables
 let attributeNumber = 0
@@ -78,7 +81,7 @@ async function showUser(collection, edit){
                 // Set up data selector
             // Get list of keys
             const key = await getCollectionKey(collection)
-            const getKeys = collection == "languages" ? await fetch(`/data?collection=${collection}&fields=${key},parent`) 
+            const getKeys = collection == "languages" ? await fetch(`/data?collection=${collection}&fields=${key}`) 
                                                       : await fetch(`/data?collection=${collection}&fields=${key}`) 
             if (!getKeys.ok) throw new Error(`Failed to fetch list of ${collection}`)
             const collectionItems = await getKeys.json()
@@ -87,7 +90,6 @@ async function showUser(collection, edit){
             let list = []
             collectionItems.forEach(value => {
                 list.push(value[key])
-                if (collection == "languages") list.push(value.parent)
             })
             // Sort the data alphabetically and remove duplicates (parent languages)
             list.sort()
@@ -106,6 +108,7 @@ async function showUser(collection, edit){
 
 async function buildSection(keys, values, collection){
     section.innerHTML = ""
+    id = ""
     const sectionHeader = document.createElement("h1")
     sectionHeader.style.gridColumnStart = "1"
     sectionHeader.style.gridColumnEnd = "-1"
@@ -236,24 +239,26 @@ function removeOption(button){
 
 // Fill a section with data from a document
 async function fillSection(data){
-    // Note the ID if a language is being filled
-    if (Object.hasOwn(data, "language")){
-        const idPull = await fetch(`/id?collection=languages&filter=language:${Object.values(data)[0]}`)
-        if (!idPull.ok) throw new Error(`Failed to retrieve ID for ${Object.values(data)[0]}`)
-        const pulled = await idPull.json()
-        id = pulled[0]._id
-    } else id = ""
+    // Set id for later referencing
+    const idFinder = Object.entries(data)
+    id = await utils.keyToId(idFinder[0][0], idFinder[0][1])
+    // Setting up key value pairs to parse
     const keysValues = data == null ? null : Object.entries(data) 
     // Iterate over each key-value pair to fill the section
     for (let index = 0; index<keysValues.length; index++){
         // Get all possible attributes and then match the current key to the correct one
-        document.querySelectorAll("#toBeFilled h2").forEach(attributeHeader => {
+        for (const attributeHeader of document.querySelectorAll("#toBeFilled h2")) {
             // Detect matching key
             if (attributeHeader.textContent.slice(0, -1) == keysValues[index][0]){
                 // Insert differently depending on datatype
                     // String case
                 if (typeof keysValues[index][1] === "string"){
-                    attributeHeader.nextElementSibling.value = keysValues[index][1]
+                        // Correct value if it is a parent (would be id, not readable)
+                    if (keysValues[index][0] == "parent" && keysValues[index][1] !== ""){
+                        attributeHeader.nextElementSibling.value = await utils.idToKey("language", keysValues[index][1])
+                    } else {
+                        attributeHeader.nextElementSibling.value = keysValues[index][1]
+                    }
                 }   // Array case
                 else {
                     // Firstly, remove placeholder value (but store reference to "add" button first!)
@@ -265,7 +270,7 @@ async function fillSection(data){
                     })
                 }
             }
-        })
+        }
     }
     
 }
@@ -275,7 +280,6 @@ async function saveSection(){
     try {
         // Object to save
         const jsonExport = {}
-        if (id !== "") jsonExport._id = id
         // Collection reference
         const collection = document.querySelector("#toBeFilled h1").textContent
         // Iterate once for every item to save
@@ -290,7 +294,6 @@ async function saveSection(){
                         // Throw error in case of primary key
                         if (x == 0 && inputElement.value == "") throw new Error(`${type} must have a value`)
                         jsonExport[type] = inputElement.value !== "" ? inputElement.value : ""
-                        
                         break
                     case "SELECT":
                     // Multiple inputs
@@ -308,6 +311,15 @@ async function saveSection(){
             
         }
 
+        // Set ID field if present
+        if (id !== "") jsonExport._id = id
+        // For language, fix parent element to id if necessary
+        console.log(jsonExport)
+        if (jsonExport.parent !== ""){
+            const parentID = await utils.keyToId(jsonExport.parent)
+            jsonExport.parent = parentID
+        }
+
         // Save to database
         const response = await fetch(`/save?${collection}`, {
             method: "POST",
@@ -323,7 +335,7 @@ async function saveSection(){
             console.log(`${collection.slice(0, -1)} saved:`, result);
 
             alert(`${collection.slice(0, -1)} saved successfully!`);
-            window.location.reload();
+            //window.location.reload();
         } else {
             console.error("Error:", result);
 

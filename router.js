@@ -301,7 +301,7 @@ router.post("/save", async (req, res) => {
             
             case "languages":
                 Model = Language;
-                key = ["_id"]
+                key = "_id" in data ? ["_id"] : ["language"];
                 break
 
             default:
