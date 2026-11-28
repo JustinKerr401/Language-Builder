@@ -14,7 +14,6 @@ const graphemeSchema = new mongoose.Schema({
     },
     prohibited_places: { type: [String], default: [] },
     phonemes: { type: [String] },
-    pronunciation: { type: String }
 },{
     versionKey: false
 });

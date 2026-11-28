@@ -1,4 +1,5 @@
-
+// Import utils
+import utils from "./utils.js"
 
     // DOM elements
 // menu
@@ -10,8 +11,15 @@ const phonemeSelector = document.getElementById("phonemeSelector")
 // others section
 const othersEditor = document.getElementById("othersEditor")
 
+// Referencing variables
+let languageId = ""
+let id = ""
+
 // Startup functions
 getLanguages()
+
+// Make functions available for onclick
+window.submitPhonemesEditor = submitPhonemesEditor
 
 // Make selectors fancy
 $("#languageSelector").select2()
@@ -20,13 +28,15 @@ $("#phonemeSelector").select2()
 // ------------------------------ Event Listeners ------------------------------
 
 // Unselect all switches if choosing an option in the language selector
-$("#languageSelector").on("change", () => {
+$("#languageSelector").on("change", async function () {
     // Uncheck all switchElements
     switchInputs.forEach(turnOff => {
         turnOff.checked = false
     })
     document.getElementById(`phonemesEditor`).style.display = "none"
     othersEditor.style.display = "none"
+    // Set languageId
+    languageId = await utils.keyToId("language", languageSelector.value)
 })
 
 // Set function for every language editor switch
@@ -82,6 +92,7 @@ async function getLanguages(){
 }
 
 async function buildEditor(collection){
+    id = ""
     // Set up the section differently depending on setting
     switch(collection){
         // Editing phonemes
@@ -121,10 +132,10 @@ async function buildEditor(collection){
             <h1 id="othersEditorHeader">${languageSelector.value} ${collection}</h1>
             `
             othersEditor.style.display = "grid"
-            // Create a select element for graphemes and morphemes
+            // Create a select element for graphemes, morphemes, and words
             if (collection == "graphemes" || collection == "morphemes" || collection == "words") {
                 // Get elements
-                const elementPull = await fetch(`/data?collection=${collection}&filter=language:${languageSelector.value}`)
+                const elementPull = await fetch(`/data?collection=${collection}&filter=language:${languageId}`)
                 if (!elementPull) throw new Error ("Failed to fetch elements")
                 const elementsPulled = await elementPull.json()
                 const sortKey = collection.slice(0, -1)
@@ -157,8 +168,13 @@ async function buildEditor(collection){
                 })
                 // Set event listener to fill section with data
                 $("#elementSelector").on("change", async function () {
-                    // Only fill if a value is selected
-                    if (this.value !== "") {
+                    // If choosing a valid option, fill the section. Otherwise, clear it
+                    console.log(this.value.startsWith("-- Select"), this.value)
+                    if (this.value.startsWith("-- Select")) {
+                        console.log("CLICKING THE VOID OPTION!!")
+                        id = ""
+                        await buildEditor(collection)
+                    } else {
                         await fillSection(`${attribute}s`, languageSelector.value, elementSelector.value)
                     }
                 });
@@ -233,15 +249,19 @@ async function buildEditor(collection){
 
 async function fillSection(collection, language, key){
     // Build proper query string (add final filter if necessary)
-    const primary = `/data?collection=${collection}&filter=language:${language}`
+    const primary = `/data?collection=${collection}&filter=language:${languageId}`
     const keyString = key == undefined ? "" : `,${collection.slice(0, -1)}:${key}`
     const queryString = primary + keyString
     // Pull from database
-    const pull = await fetch(queryString)
+    let pull = await fetch(queryString)
     if (!pull.ok) throw new Error ("Couldn't get data to fill section")
     const data = await pull.json()
-    const keysValues = Object.entries(data[0])
+    // Note the id of the document
+    const finder = collection.slice(0, -1)
+    console.log(finder, data[0][finder], languageId)
+    id = await utils.keyToId(finder, data[0][finder], languageId)
     // Iterate over each key-value pair to fill the section
+    const keysValues = Object.entries(data[0])
     for (let index = 0; index<keysValues.length; index++){
         // Get all possible attributes and then match the current key to the correct one
         document.querySelectorAll("#othersEditor h2").forEach(attributeHeader => {
@@ -348,14 +368,13 @@ async function submitPhonemesEditor(){
 
 async function submitOthersSection(collection){
     try {
-        // Set up object to 
+        // Set up object
         const jsonExport = {
-            language: languageSelector.value
+            language: languageId
         }
         // Iterate over all the headers (fields) in othersEditor
-        document.querySelectorAll("#othersEditor h2").forEach(attribute => {
-            // Set
-            // Operate differently depending 
+        for (const attribute of document.querySelectorAll("#othersEditor h2")) {
+            // Operate differently depending on # of inputs
             const header = attribute.textContent.slice(0, -1)
             switch (attribute.classList.contains("arrayInputs")){
                 // Case of multiple inputs
@@ -363,17 +382,25 @@ async function submitOthersSection(collection){
                     let input = attribute.nextElementSibling
                     let toAddArray = []
                     while (input.tagName === "INPUT"){
-                        toAddArray.push(input.value)
+                        // Check if value needs to be converted to id
+                        const inputValue = await utils.valueChecker(collection, header, input.value)
+                        toAddArray.push(inputValue)
                         input = input.nextElementSibling.nextElementSibling
                     }
                     jsonExport[header] = toAddArray
                     break
                 // Case of one input
                 case false:
-                    jsonExport[header] = attribute.nextElementSibling.value
+                    // Check if value needs to be converted to id
+                    const inputValue2 = await utils.valueChecker(collection, header, attribute.nextElementSibling.value)
+                    jsonExport[header] = inputValue2
                     break
             }
-        })
+        }
+
+        // Set ID field if present
+        if (id !== "") jsonExport._id = id
+        console.log(jsonExport)
 
         // Save to database
         const response = await fetch(`/save?${collection}`, {
@@ -390,7 +417,7 @@ async function submitOthersSection(collection){
             console.log(`${document.getElementById("othersEditorHeader").textContent.slice(0, -1)} saved:`, result);
 
             alert(`${document.getElementById("othersEditorHeader").textContent.slice(0, -1)} saved successfully!`);
-            window.location.reload();
+            //window.location.reload();
         } else {
             console.error("Error:", result);
 

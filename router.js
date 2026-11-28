@@ -127,25 +127,25 @@ router.get("/data", async (req, res) => {
         // Execute query, different models for each
         switch (collection){
             case "phonemes":
-                data = await Phoneme.find(filterObject).select(`${fieldsString} -_id`)
+                data = await Phoneme.find(filterObject).select(`${fieldsString} -_id`).lean()
                 break
             case "phonotactics":
-                data = await Phonotactic.find(filterObject).select(`${fieldsString} -_id`)
+                data = await Phonotactic.find(filterObject).select(`${fieldsString} -_id`).lean()
                 break
             case "orthography":
-                data = await Orthography.find(filterObject).select(`${fieldsString} -_id`)
+                data = await Orthography.find(filterObject).select(`${fieldsString} -_id`).lean()
                 break
             case "graphemes":
-                data = await Grapheme.find(filterObject).select(`${fieldsString} -_id`)
+                data = await Grapheme.find(filterObject).select(`${fieldsString} -_id`).lean()
                 break
             case "morphemes":
-                data = await Morpheme.find(filterObject).select(`${fieldsString} -_id`)
+                data = await Morpheme.find(filterObject).select(`${fieldsString} -_id`).lean()
                 break
             case "words":
-                data = data = await Word.find(filterObject).select(`${fieldsString} -_id`)
+                data = data = await Word.find(filterObject).select(`${fieldsString} -_id`).lean()
                 break
             case "languages":
-                data = data = await Language.find(filterObject).select(`${fieldsString} -_id`)
+                data = data = await Language.find(filterObject).select(`${fieldsString} -_id`).lean()
                 break
         }
 
@@ -271,37 +271,37 @@ router.post("/save", async (req, res) => {
         switch (collection) {
             case "phonemes":
                 Model = Phoneme;
-                key = ["phoneme"];
+                key = "_id" in data ? ["_id"] : ["phoneme"]
                 break;
             
             case "phonotactics":
                 Model = Phonotactic
-                key = ["language"]
+                key = "_id" in data ? ["_id"] : ["language"]
                 break
             
             case "orthography":
                 Model = Orthography
-                key = ["language"]
+                key = "_id" in data ? ["_id"] : ["language"]
                 break
             
             case "graphemes":
                 Model = Grapheme
-                key = ["grapheme", "language"]
+                key = "_id" in data ? ["_id"] : ["grapheme", "language"]
                 break
             
             case "morphemes":
                 Model = Morpheme
-                key = ["morpheme", "language"]
+                key = "_id" in data ? ["_id"] : ["morpheme", "language"]
                 break
             
             case "words":
                 Model = Word
-                key = ["word", "language"]
+                key = "_id" in data ? ["_id"] : ["word", "language"]
                 break
             
             case "languages":
                 Model = Language;
-                key = "_id" in data ? ["_id"] : ["language"];
+                key = "_id" in data ? ["_id"] : ["language"]
                 break
 
             default:

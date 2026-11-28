@@ -335,7 +335,7 @@ async function saveSection(){
             console.log(`${collection.slice(0, -1)} saved:`, result);
 
             alert(`${collection.slice(0, -1)} saved successfully!`);
-            //window.location.reload();
+            window.location.reload();
         } else {
             console.error("Error:", result);
 
