@@ -101,6 +101,7 @@ async function buildEditor(collection){
             // Set header text
             languagePhonemeListHeader.textContent = `${languageSelector.value} phonemes`
             // Fill languagePhonemeList
+            languagePhonemeList.innerHTML = ""
             languagePhonemes[0].phonemes.forEach(phoneme => {
                 addPhonemeToList(phoneme)
             })
