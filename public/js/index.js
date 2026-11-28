@@ -28,7 +28,7 @@ $("#editSelector").on("change", async function () {
         if (!pull.ok) throw new Error(`Failed to fetch ${editSelector.value} data`)
         const multiple = await pull.json()
         const document = multiple[0]
-        fillSection(editSelector.value, document)
+        fillSection(document)
     }
 });
 
@@ -235,9 +235,9 @@ function removeOption(button){
 }
 
 // Fill a section with data from a document
-async function fillSection(key, data){
+async function fillSection(data){
     // Note the ID if a language is being filled
-    if (Object.keys(data)[0] == "language"){
+    if (Object.hasOwn(data, "language")){
         const idPull = await fetch(`/id?collection=languages&filter=language:${Object.values(data)[0]}`)
         if (!idPull.ok) throw new Error(`Failed to retrieve ID for ${Object.values(data)[0]}`)
         const pulled = await idPull.json()
@@ -307,8 +307,6 @@ async function saveSection(){
             }
             
         }
-
-        console.log(jsonExport)
 
         // Save to database
         const response = await fetch(`/save?${collection}`, {

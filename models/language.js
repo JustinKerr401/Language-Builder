@@ -8,6 +8,7 @@ const languageSchema = new mongoose.Schema({
         enum: ["", "daughter", "dialect"]
     },
     phonemes: { type: [String], default: [] },
+    inspiration_languages: { type: [String], default: [] },
     notes: { type: String }
 },{
     versionKey: false
