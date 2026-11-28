@@ -241,7 +241,7 @@ function removeOption(button){
 async function fillSection(data){
     // Set id for later referencing
     const idFinder = Object.entries(data)
-    id = await utils.keyToId(idFinder[0][0], idFinder[0][1])
+    id = await utils.keyToId(idFinder[0][0]+"s", idFinder[0][0], idFinder[0][1])
     // Setting up key value pairs to parse
     const keysValues = data == null ? null : Object.entries(data) 
     // Iterate over each key-value pair to fill the section
@@ -255,7 +255,7 @@ async function fillSection(data){
                 if (typeof keysValues[index][1] === "string"){
                         // Correct value if it is a parent (would be id, not readable)
                     if (keysValues[index][0] == "parent" && keysValues[index][1] !== ""){
-                        attributeHeader.nextElementSibling.value = await utils.idToKey("language", keysValues[index][1])
+                        attributeHeader.nextElementSibling.value = await utils.idToKey("languages", "language", keysValues[index][1])
                     } else {
                         attributeHeader.nextElementSibling.value = keysValues[index][1]
                     }

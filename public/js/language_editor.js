@@ -36,7 +36,7 @@ $("#languageSelector").on("change", async function () {
     document.getElementById(`phonemesEditor`).style.display = "none"
     othersEditor.style.display = "none"
     // Set languageId
-    languageId = await utils.keyToId("language", languageSelector.value)
+    languageId = await utils.keyToId("languages", "language", languageSelector.value)
 })
 
 // Set function for every language editor switch
@@ -169,13 +169,11 @@ async function buildEditor(collection){
                 // Set event listener to fill section with data
                 $("#elementSelector").on("change", async function () {
                     // If choosing a valid option, fill the section. Otherwise, clear it
-                    console.log(this.value.startsWith("-- Select"), this.value)
                     if (this.value.startsWith("-- Select")) {
-                        console.log("CLICKING THE VOID OPTION!!")
                         id = ""
                         await buildEditor(collection)
                     } else {
-                        await fillSection(`${attribute}s`, languageSelector.value, elementSelector.value)
+                        await fillSection(`${attribute}s`, elementSelector.value)
                     }
                 });
             }
@@ -243,11 +241,11 @@ async function buildEditor(collection){
     }
     // Trigger fillSection if needed
     if (collection == "phonotactics" || collection == "orthography") {
-        await fillSection(document.getElementById("othersEditorHeader").textContent.split(" ").at(-1), languageSelector.value)
+        await fillSection(document.getElementById("othersEditorHeader").textContent.split(" ").at(-1))
     } 
 }
 
-async function fillSection(collection, language, key){
+async function fillSection(collection, key){
     // Build proper query string (add final filter if necessary)
     const primary = `/data?collection=${collection}&filter=language:${languageId}`
     const keyString = key == undefined ? "" : `,${collection.slice(0, -1)}:${key}`
@@ -258,31 +256,32 @@ async function fillSection(collection, language, key){
     const data = await pull.json()
     // Note the id of the document
     const finder = collection.slice(0, -1)
-    console.log(finder, data[0][finder], languageId)
-    id = await utils.keyToId(finder, data[0][finder], languageId)
+    id = await utils.keyToId(finder+"s", finder, data[0][finder], languageId)
     // Iterate over each key-value pair to fill the section
     const keysValues = Object.entries(data[0])
     for (let index = 0; index<keysValues.length; index++){
         // Get all possible attributes and then match the current key to the correct one
-        document.querySelectorAll("#othersEditor h2").forEach(attributeHeader => {
+        for (const attributeHeader of document.querySelectorAll("#othersEditor h2")) {
             // Detect matching key
             if (attributeHeader.textContent.slice(0, -1) == keysValues[index][0]){
+                console.log(keysValues[index])
                 // Insert differently depending on datatype
                     // String case
                 if (typeof keysValues[index][1] === "string"){
-                    attributeHeader.nextElementSibling.value = keysValues[index][1]
+                    attributeHeader.nextElementSibling.value = await utils.idChecker(collection, keysValues[index][0], keysValues[index][1])
                 }   // Array case
                 else {
                     // Firstly, remove placeholder value (but store reference to "add" button first!)
                     const addOptionButton = attributeHeader.nextElementSibling.nextElementSibling.nextElementSibling
                     removeOption(addOptionButton.previousElementSibling)
                     // Add an option for value
-                    keysValues[index][1].forEach(value => {
-                        addOption("none", addOptionButton, value)
-                    })
+                    for (const value of keysValues[index][1]) {
+                        const fixed = await utils.idChecker(keysValues[index][0]+"s", keysValues[index][0], value)
+                        addOption("none", addOptionButton, fixed)
+                    }
                 }
             }
-        })
+        }
     }
 }
 
