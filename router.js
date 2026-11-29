@@ -376,6 +376,7 @@ router.delete("/delete", async (req, res) => {
     try {
         const { collection } = req.query
         const attributes = req.body
+        console.log(attributes)
 
         const Model = models[collection]
 

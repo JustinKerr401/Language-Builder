@@ -1,3 +1,6 @@
+// Import utils
+import utils, { idChecker } from "./utils.js"
+
 // DOM objects
 const table = document.querySelector("table")
 const filterSelect = document.getElementById("filterSelect")
@@ -5,6 +8,11 @@ const filterInput = document.getElementById("filterInput")
 const filters = document.getElementById("filters")
 const collectionDisplayer = document.getElementById("collectionDisplayer")
 const count = document.getElementById("count")
+
+// Make functions available for onclick
+window.buildTable = buildTable
+window.addFilter = addFilter
+window.deleteEntry = deleteEntry
 
 // Update input datalist
 filterSelect.addEventListener("change", ()   => {
@@ -81,26 +89,28 @@ async function buildTable(collection){
     deleteColumn.classList.add("delete-column")
     document.querySelector("table thead tr").appendChild(deleteColumn)
     // Iterate over each document in collection
-    documents.forEach(data => {
+    for (const data of documents) {
         const row = document.createElement("tr")
         // Add a cell for every attribute
-        columns.forEach(attribute => {
+        for (const attribute of columns) {
             const cell = document.createElement("td")
+            let value = ""
             if (typeof data[attribute] === "string") {
-                cell.textContent = data[attribute];
+                cell.textContent = await idChecker(collection, attribute, data[attribute])
             } else {
                 // If multiple items in this attribute, seperate each with a newline
                 let innerHTML = ``
                 // Iterate over each array item
                 if (data[attribute] !== undefined){
-                    data[attribute].forEach(arrayItem => {
-                        innerHTML = innerHTML + arrayItem + "<br>"
-                    })
+                    for (const arrayItem of data[attribute]) {
+                        const fixed = await idChecker(collection, attribute, arrayItem)
+                        innerHTML = innerHTML + fixed + "<br>"
+                    }
                 }
                 cell.innerHTML = innerHTML
             }
             row.appendChild(cell)
-        })
+        }
         // Add delete button
         const deleteCell = document.createElement("td")
         deleteCell.innerHTML = `<i class="fa-solid fa-trash-can"></i>`
@@ -147,7 +157,7 @@ async function buildTable(collection){
             document.body.appendChild(overlay);
         })
 
-    })
+    }
     setCount()
     buildFilters()
 }
@@ -226,10 +236,14 @@ async function deleteEntry(keys){
         // Need the first 2 attributes
         const attributes = document.querySelectorAll("th")
         const keyAttributes = [attributes[0].textContent.toLowerCase(), attributes[1].textContent.toLowerCase()]
+        console.log(keyAttributes[0], keyAttributes[1])
         const jsonExport = {
-            [keyAttributes[0]]: keys[0],
-            [keyAttributes[1]]: keys[1],
+            // keyToId(collection, field, keyValue, language)
+            [keyAttributes[0]]: await utils.valueChecker(collection, keyAttributes[0], keys[0]),
+            [keyAttributes[1]]: await utils.valueChecker(collection, keyAttributes[1], keys[1])
         }
+
+        console.log(jsonExport)
 
         // Save to database
         const response = await fetch(`/delete?collection=${collection}`, {
