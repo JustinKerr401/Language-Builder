@@ -255,7 +255,7 @@ async function fillSection(data){
                 if (typeof keysValues[index][1] === "string"){
                         // Correct value if it is a parent (would be id, not readable)
                     if (keysValues[index][0] == "parent" && keysValues[index][1] !== ""){
-                        attributeHeader.nextElementSibling.value = await utils.idToKey("languages", "language", keysValues[index][1])
+                        attributeHeader.nextElementSibling.value = await utils.idToKey("languages", keysValues[index][1], "language")
                     } else {
                         attributeHeader.nextElementSibling.value = keysValues[index][1]
                     }
@@ -316,7 +316,7 @@ async function saveSection(){
         // For language, fix parent element to id if necessary
         console.log(jsonExport)
         if (jsonExport.parent !== ""){
-            const parentID = await utils.keyToId(jsonExport.parent)
+            const parentID = await utils.keyToId(collection, collection.slice(0,-1), jsonExport.parent)
             jsonExport.parent = parentID
         }
 

@@ -12,42 +12,34 @@ export async function keyToId(collection, field, keyValue, language){
 }
 
 // Pass in an ID, and get the name of that id
-export async function idToKey(collection, field, id){
-    console.log("idToKey: ", collection, field, id)
-    const pull = await fetch(`/data?collection=${collection}&fields=${field}&filter=_id:${id}`)
+export async function idToKey(collection, id, field){
+    let query = `/data?collection=${collection}`
+    query = field !== undefined ? query + `&fields=${field}` : query
+    query = query + `&filter=_id:${id}`
+    console.log("idToKey: ", collection, id, field, "\n", query)
+    const pull = await fetch(query)
     if (!pull.ok) return ""
     const keyReturn = await pull.json()
-    console.log(keyReturn)
     return keyReturn[0][field]
 }
 
 // If inputting a foreign key, change the value to the key's ID
 export async function valueChecker(collection, field, value) {
     console.log("valueChecker: ", collection, field, value)
-    const foreignKeys = {
-        graphemes: ["phonemes"],
-        morphemes: ["ancestral_morpheme"],
-        words: ["morphemes"]
-    };
 
-    if (foreignKeys[collection]?.includes(field)) {
-        return await keyToId(collection, collection.slice(0, -1), value);
-    }
+    if (collection == "graphemes" && field == "phonemes") return await keyToId("phonemes", "phoneme", value)
+    else if (collection == "morphemes" && field == "ancestral_morpheme") return await keyToId("morphemes", "morpheme", value)
+    else if (collection == "words" && field == "morphemes") return await keyToId("morphemes", "morpheme", value)
 
     return value;
 }
 
 export async function idChecker(collection, field, value){
     console.log("valueChecker: ", collection, field, value)
-    const foreignKeys = {
-        graphemes: ["phonemes"],
-        morphemes: ["ancestral_morpheme"],
-        words: ["morphemes"]
-    };
 
-    if (foreignKeys[collection]?.includes(field)) {
-        return await idToKey(collection, collection.slice(0, -1), value)
-    }
+    if (collection == "graphemes" && field == "phonemes") return await idToKey("phonemes", value, "phoneme")
+    else if (collection == "morphemes" && field == "ancestral_morpheme") return await idToKey("morphemes", value, "morpheme")
+    else if (collection == "words" && field == "morphemes") return await idToKey("morphemes", value, "morpheme")
 
     return value;
 }

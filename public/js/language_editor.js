@@ -255,16 +255,15 @@ async function fillSection(collection, key){
     if (!pull.ok) throw new Error ("Couldn't get data to fill section")
     const data = await pull.json()
     // Note the id of the document
-    const finder = collection.slice(0, -1)
-    id = await utils.keyToId(finder+"s", finder, data[0][finder], languageId)
-    // Iterate over each key-value pair to fill the section
     const keysValues = Object.entries(data[0])
+    id = await utils.keyToId(collection, keysValues[0][0], keysValues[0][1])
+    // export async function keyToId(collection, field, keyValue, language){
+    // Iterate over each key-value pair to fill the section
     for (let index = 0; index<keysValues.length; index++){
         // Get all possible attributes and then match the current key to the correct one
         for (const attributeHeader of document.querySelectorAll("#othersEditor h2")) {
             // Detect matching key
             if (attributeHeader.textContent.slice(0, -1) == keysValues[index][0]){
-                console.log(keysValues[index])
                 // Insert differently depending on datatype
                     // String case
                 if (typeof keysValues[index][1] === "string"){
@@ -276,7 +275,7 @@ async function fillSection(collection, key){
                     removeOption(addOptionButton.previousElementSibling)
                     // Add an option for value
                     for (const value of keysValues[index][1]) {
-                        const fixed = await utils.idChecker(keysValues[index][0]+"s", keysValues[index][0], value)
+                        const fixed = await utils.idChecker(collection, keysValues[index][0], value)
                         addOption("none", addOptionButton, fixed)
                     }
                 }
@@ -416,7 +415,7 @@ async function submitOthersSection(collection){
             console.log(`${document.getElementById("othersEditorHeader").textContent.slice(0, -1)} saved:`, result);
 
             alert(`${document.getElementById("othersEditorHeader").textContent.slice(0, -1)} saved successfully!`);
-            //window.location.reload();
+            window.location.reload();
         } else {
             console.error("Error:", result);
 
