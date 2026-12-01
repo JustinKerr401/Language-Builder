@@ -29,8 +29,14 @@ function buildFilters(){
     const columnIndex = headers.findIndex(header => header.textContent.trim() === column)
     // Get all values from that column index
     const values = [...document.querySelectorAll("table tr")]
-        .slice(1)
-        .map(row => row.cells[columnIndex]?.textContent.trim())
+    .slice(1)
+    .flatMap(row =>
+        (row.cells[columnIndex]?.innerHTML || "")
+            .split(/<br\s*\/?>/i)
+            .map(value => value.replace(/<[^>]*>/g, "").trim())
+            .filter(Boolean)
+    )
+    console.log(values)
     let newValues = [...new Set(values)]
     newValues = newValues.sort()
     newValues.forEach(value => {
@@ -212,19 +218,23 @@ function addFilter(){
     // Clear filter input
     filterInput.value = ""
     if (filter.some(variable => variable.length === 0)) return
+
     // Set filter display
     const display = document.createElement("h2")
-    display.textContent = ` * Only showing rows where ${filter[0]} = ${filter[1]}`
+    display.textContent = ` * Only showing rows where ${filter[0]} contains ${filter[1]}`
     filters.appendChild(display)
+
     // Get index of header
     const headers = [...document.querySelectorAll("table th")]
     const columnIndex = headers.findIndex(header => header.textContent.trim() === filter[0])
-    // Remove rows that don't match the filter
+
+    // Remove rows that don't contain the filter
     document.querySelectorAll("table tbody tr").forEach(row => {
-        if (row.cells[columnIndex].textContent.trim() !== filter[1]) {
+        if (!row.cells[columnIndex]?.textContent.includes(filter[1])) {
             row.remove()
         }
     })
+
     setCount()
 }
 

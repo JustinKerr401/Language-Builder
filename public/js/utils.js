@@ -5,7 +5,7 @@ export async function keyToId(collection, field, keyValue, language){
     if (keyValue == "") return ""
     let query = `/id?collection=${collection}&filter=${field}:${keyValue}`
     query = language !== undefined ? query + `,language:${language}` : query
-    console.log("keyToId: ", collection, field, keyValue, "\n", query)
+    //console.log("keyToId: ", collection, field, keyValue, "\n", query)
     const pull = await fetch(query)
     if (!pull.ok) return ""
     const idReturn = await pull.json()
@@ -27,7 +27,7 @@ export async function idToKey(collection, id, field){
 
 // If inputting a foreign key, change the value to the key's ID
 export async function valueChecker(collection, field, value) {
-    console.log("valueChecker: ", collection, field, value)
+    //console.log("valueChecker: ", collection, field, value)
 
     if (collection == "graphemes" && field == "phonemes") return await keyToId("phonemes", "phoneme", value)
     else if (collection == "graphemes" && field == "language") return await keyToId("languages", "language", value)

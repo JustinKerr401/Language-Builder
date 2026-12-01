@@ -1,4 +1,5 @@
-
+// Import utils
+import utils, { idChecker } from "./utils.js"
 
 // DOM elements
 const languageSelector = document.getElementById("languageSelector")
@@ -7,6 +8,9 @@ const morphemeDisplay = document.querySelector("#display h1")
 const pronunciationDisplay = document.querySelector("#display h2")
 const onsetLength = document.getElementById("onsetLength")
 const codaLength = document.getElementById("codaLength")
+
+// Make functions available for onclick
+window.generateSyllable = generateSyllable
 
 // Startup calls
 getLanguages()
@@ -26,7 +30,7 @@ async function getLanguages(){
 
 async function generateSyllable(){
     // Display DOM items
-    const language = languageSelector.value
+    const language = await utils.keyToId("languages", "language", languageSelector.value)
     const number = numSyllables.value
 
     // Get all graphemes from a language
@@ -54,7 +58,8 @@ async function generateSyllable(){
             for (let index = 0; index<number; index++){
                 let syllable = graphemes[randomNumber(0, graphemes.length-1)]
                 morpheme = morpheme + syllable.grapheme
-                pronunciation = pronunciation + "-" + syllable.pronunciation
+                // Get pronunciation for each phoneme
+                pronunciation = pronunciation + "-" + await fetchPronunciation(syllable.phonemes)
             }
             break
 
@@ -79,9 +84,10 @@ async function generateSyllable(){
                         break
                 }
             })
+
             // Generate 1 syllable per parameter
             for (let index = 0; index<number; index++){
-                const [syllableLetters, syllablePronounce] = getSyllable(phonotactics[0], consonants, vowels, clusters)
+                const [syllableLetters, syllablePronounce] = await getSyllable(phonotactics[0], consonants, vowels, clusters)
                 morpheme = morpheme + syllableLetters
                 pronunciation = pronunciation + "-" + syllablePronounce
             }
@@ -104,8 +110,19 @@ function randomNumber(min, max) {
     return result
 }
 
+async function fetchPronunciation(phonemesOb){
+    let pronunce = ""
+    for (const phoneme of phonemesOb) {
+        const phonProPull = await fetch(`/data?collection=phonemes&filter=_id:${phoneme}`)
+        if (!phonProPull.ok) throw new Error("Failed to get phoneme pronunciation")
+        const phonemePronunce = await phonProPull.json()
+        pronunce = pronunce + phonemePronunce[0].readible_form
+    }
+    return pronunce
+}
+
 // Build a syllable for alphabets
-function getSyllable(phonotactics, consonants, vowels, clusters){
+async function getSyllable(phonotactics, consonants, vowels, clusters){
     let letters = ""
     let pronunciation = ""
     
@@ -120,7 +137,7 @@ function getSyllable(phonotactics, consonants, vowels, clusters){
         while (pull.grapheme.length !== onsetChars && pull.prohibited_places.includes("onset")){
             pull = clusters[randomNumber(0, clusters.length-1)]
         }letters = letters + pull.grapheme
-        pronunciation = pronunciation + pull.pronunciation.split("-").join("")
+        pronunciation = pronunciation + await fetchPronunciation(pull.phonemes)
     }// Get consonant if just 1
     else if (onsetChars > 0) {
         let pull = consonants[randomNumber(0, consonants.length-1)]
@@ -128,13 +145,13 @@ function getSyllable(phonotactics, consonants, vowels, clusters){
             pull = consonants[randomNumber(0, consonants.length-1)]
         }
         letters = letters + pull.grapheme
-        pronunciation = pronunciation + pull.pronunciation
+        pronunciation = pronunciation + await fetchPronunciation(pull.phonemes)
     }
 
         // Vowel
     const vowel = vowels[randomNumber(0, vowels.length-1)]
     letters = letters + vowel.grapheme
-    pronunciation = pronunciation + vowel.pronunciation
+    pronunciation = pronunciation + await fetchPronunciation(vowel.phonemes)
 
         // Coda
     // Find proper cluster if codaChars is over 1
@@ -143,7 +160,7 @@ function getSyllable(phonotactics, consonants, vowels, clusters){
         while (pull.grapheme.length !== codaChars && pull.prohibited_places.includes("coda")){
             pull = clusters[randomNumber(0, clusters.length-1)]
         }letters = letters + pull.grapheme
-        pronunciation = pronunciation + pull.pronunciation.split("-").join("")
+        pronunciation = pronunciation + await fetchPronunciation(pull.phonemes)
     }// Get consonant if just 1
     else if (codaChars > 0) {
         let pull = consonants[randomNumber(0, consonants.length-1)]
@@ -151,7 +168,7 @@ function getSyllable(phonotactics, consonants, vowels, clusters){
             pull = consonants[randomNumber(0, consonants.length-1)]
         }
         letters = letters + pull.grapheme
-        pronunciation = pronunciation + pull.pronunciation
+        pronunciation = pronunciation + await fetchPronunciation(pull.phonemes)
     }
 
     return [letters, pronunciation]
