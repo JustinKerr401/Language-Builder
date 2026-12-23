@@ -10,7 +10,7 @@ What I've done so far has given me a solid idea for what the application would l
 
 ## Design phiolosophy
 
-1. Reference the ID of specific documents, not the created key lol
+1. Reference the ID of specific documents, not the created key lol. Make everything easy to edit.
 2. Create logic flowcharts to keep track of all variance in code
 
 # Features
@@ -26,4 +26,5 @@ What I've done so far has given me a solid idea for what the application would l
 - Morphemes (data pertaining to what kind it is, and where it comes from)
 - Words (data pertaining to what kind it is, where it comes from, auto generated placeholder meaning based on included morphemes (can be edited and saved! Think Jiairei))
 
-4. Auto generation of 
+4. Auto generation of morphemes 
+5. A library (table...?) of all data, neatly organized. Each can be expanded. Probably simple attributes for display, then more complicated data that can be expanded and reference other things.
