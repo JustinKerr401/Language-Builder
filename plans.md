@@ -1,15 +1,29 @@
-# To Do List
+# New vision
 
-1. Syncing of languages phonemes, graphemes, and morphemes
-    - Phonemes in language → Phonemes stored
-    - rapheme in language → Phoneme(s) are in language
-    - Morpheme in language → All characters are established graphemes
-    - Word → structure matches morphemes yoinked
-    - Inspiration_languages in language --> Inspiration language for morphemes/languages
-3. If a language is a dialect, automatically yoink all phonemes from parent language in backend...?
-4. Learn and implement syntax + grammar
-5. Sentence builder
+I want this to be a much more fluid and flexible application. An application that looks very nice and modern with moving backgrounds and shiz, and you can navigate through related data very easily. I want to create that.
 
-# Possible failings
+However, I don't yet understand language enough yet, so I'll put off working on the application for now. I'll work on learning language independently, then build the new application.
 
-- Don't have explicit editing procedures anymore
+What I've done so far has given me a solid idea for what the application would look like and how it would work. That's definitely nice.
+
+# Design
+
+## Design phiolosophy
+
+1. Reference the ID of specific documents, not the created key lol
+2. Create logic flowcharts to keep track of all variance in code
+
+# Features
+
+1. Phoneme library. Easy to reference info for any given sound
+2. Language Generation. Create a language and set notes for it (saved )
+3. Adjust aspects of the language
+
+- Phonemes included in the language
+- Phonotactics (Onset + coda sizes, allowed clusters, unique syllables)
+- Orthography (Writing system, spelling conventions (probably want to preload this with options))
+- Graphemes (probably want to go off the sound first, then the actual characteristic. Allow for multiple representations in a language ("trude" how is "ude" a thing))
+- Morphemes (data pertaining to what kind it is, and where it comes from)
+- Words (data pertaining to what kind it is, where it comes from, auto generated placeholder meaning based on included morphemes (can be edited and saved! Think Jiairei))
+
+4. Auto generation of 
