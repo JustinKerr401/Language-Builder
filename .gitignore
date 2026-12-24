@@ -1,4 +1,8 @@
-.env
 
-Language Builder.bat
+# Outer fils
+.env
 .gitignore
+
+# node_modules
+/client/node_modules/
+/server/node_modules/
