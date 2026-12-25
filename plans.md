@@ -8,6 +8,10 @@ What I've done so far has given me a solid idea for what the application would l
 
 # Design
 
+## To Do
+
+1. Sidebar + page content: How to make the sidebar shorten + expand, and how to make the rest of the webpage expand + shorten as a response
+
 ## Design phiolosophy
 
 1. Reference the ID of specific documents, not the created key lol. Make everything easy to edit.

@@ -25,7 +25,7 @@ function SideMenuLink(props){
 
     return(
         <>
-            <a href={"/" + props.text}>
+            <a>
                 {i}
                 <p>{props.text}</p>
             </a>
