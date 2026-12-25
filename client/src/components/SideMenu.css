@@ -1,0 +1,23 @@
+.sidemenu {
+    position: fixed;
+    background-color: hsl(213, 100%, 7%);
+    padding: 20px 20px 0;
+    width: 300px;
+    height: 100%;
+    display: grid;
+    grid-template-rows: 150px 1fr;
+    gap: 40px;
+}
+
+.sidemenu img {
+    max-height: 150px;
+    margin: auto;
+}
+
+.sideMenuLinks {
+    background-color: hsl(213, 100%, 9%);
+    padding: 10px;
+    border-radius: 30px;
+    display: flex;
+    flex-direction: column;
+}

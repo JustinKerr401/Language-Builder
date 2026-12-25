@@ -13,6 +13,20 @@ What I've done so far has given me a solid idea for what the application would l
 1. Reference the ID of specific documents, not the created key lol. Make everything easy to edit.
 2. Create logic flowcharts to keep track of all variance in code
 
+# Pages
+
+## Included in side menu
+
+1. Dashboard - General info about what's written, last page visited, etc
+2. Phoneme Library - A fancy library to view all info about phonemes, maybe add some
+3. Language Library - A fancy library to view all the languages, add + edit. Any editing of a language would be sprung from this page
+4. Word generator - A simple generator of words given a language's rules
+5. Dictionary - See all words, languages, etc
+
+## Excluded from side menu
+
+1. Langauge editor
+
 # Features
 
 1. Phoneme library. Easy to reference info for any given sound

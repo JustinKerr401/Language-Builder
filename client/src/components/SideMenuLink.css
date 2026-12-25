@@ -1,0 +1,23 @@
+
+
+a {
+    display: grid;
+    grid-template-columns: 40px 1fr;
+    align-items: center;
+    text-decoration: none;
+    color: inherit;
+}
+
+i {
+    text-align: center;
+}
+
+i, p {
+    color: hsl(0, 0%, 84%);
+    font-family: Georgia, Times, 'Times New Roman', serif;
+    font-size: 20px;
+}
+
+p {
+    margin-left: 10px;
+}
