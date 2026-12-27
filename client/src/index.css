@@ -1,10 +1,2 @@
 
 
-body{
-    background-color: hsl(213, 100%, 4%);
-}
-
-html, body, #root {
-    margin: 0;
-    padding: 0;
-}
