@@ -1,2 +1,22 @@
 
 
+body, #root{
+    background-color: hsl(212, 100%, 4%);
+}
+
+html, body, #root {
+    margin: 0;
+    padding: 0;
+}
+
+main {
+    position: absolute;
+    left: 300px;
+    right: 0px;
+    min-height: 100vh;
+    padding: 10px;
+}
+
+i, p, h1 {
+    color: white;
+}

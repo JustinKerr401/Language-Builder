@@ -10,7 +10,7 @@ What I've done so far has given me a solid idea for what the application would l
 
 ## To Do
 
-1. Sidebar + page content: How to make the sidebar shorten + expand, and how to make the rest of the webpage expand + shorten as a response
+1. Sidebar + page content: How to make the sidebar shorten + expand, and how to make the rest of the webpage expand + shorten as a response (probably a useState that is edited via a button click in the sidebar, which then edits the width of the sidebar + the left of the main)
 
 ## Design phiolosophy
 

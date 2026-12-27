@@ -1,0 +1,37 @@
+
+aside {
+    background-color: hsl(212, 100%, 6%);
+    position: fixed;
+    max-width: 300px;
+    height: 100%;
+    padding: 10px;
+    padding-top: 20px;
+    box-sizing: border-box;
+    display: grid;
+    grid-template-rows: 40px 210px 1fr;
+    align-items: center;
+}
+
+.sidebar-option {
+    display: grid;
+    grid-template-columns: 40px 1fr;
+    align-items: center;
+    margin-left: 10px;
+}
+
+.sidebar-option:hover {
+    cursor: pointer;
+}
+
+img {
+    max-width: 80%;
+    place-self: center;
+}
+
+i, p {
+    font-size: 1.2rem;
+}
+
+.sidebar-header {
+    place-self: center;
+}
