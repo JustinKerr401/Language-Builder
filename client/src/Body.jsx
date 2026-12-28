@@ -1,5 +1,6 @@
 
-
+// Styling
+import './index.css'
 
 function Body( {body: BodyComponent, width: width } ){
 

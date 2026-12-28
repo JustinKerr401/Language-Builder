@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 
 // Styles
 import './Sidebar.css'
@@ -7,7 +7,7 @@ import './Sidebar.css'
 import LargeSidebar from './sidebars/LargeSidebar.jsx'
 import SmallSidebar from './sidebars/SmallSidebar.jsx'
 
-function Sidebar(props){
+function Sidebar(props) {
 
     // Sidebar state variable
     const [sidebarState, setSidebarState] = useState("Large")
@@ -18,19 +18,20 @@ function Sidebar(props){
         "Small": SmallSidebar
     }
 
-    // Set state
     const ProperState = stateMap[sidebarState]
 
-    // Get proper width
-    props.setWidth(oldWidth => sidebarState == "Large" ? "300px" : "66px")
+    // Update width when sidebarState changes
+    useEffect(() => {
+        props.setWidth(sidebarState === "Large" ? "300px" : "66px")
+    }, [sidebarState])
 
     return (
         <aside style={{ width: props.width }}>
-            {ProperState && <ProperState setter={setSidebarState}/>}
+            <div key={sidebarState} className="sidebarContent">
+                {ProperState && <ProperState setter={setSidebarState}/>}
+            </div>
         </aside>
     )
-
 }
-
 
 export default Sidebar

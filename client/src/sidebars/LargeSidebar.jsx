@@ -16,15 +16,7 @@ function LargeSidebar({ setter: setSidebarState }){
 
     // Mouse interaction with size changing element
     function mouseOverHeader(event){
-        event.target.textContent = "click me to minimize the sidebar"
-        event.target.style.fontSize = "1.1rem"
-        event.target.style.fontStyle = "italic"
         event.target.style.cursor = "pointer"
-    }
-    function mouseOffHeader(event){
-        event.target.textContent = "Language Builder"
-        event.target.style.fontSize = "2rem"
-        event.target.style.fontStyle = "normal"
     }
     function clickHeader(){
         setSidebarState("Small")
@@ -33,8 +25,8 @@ function LargeSidebar({ setter: setSidebarState }){
     return(
         <>
         <h1 className='sidebar-header'
+        title='Click me to shrink the sidebar'
         onMouseEnter={mouseOverHeader}
-        onMouseLeave={mouseOffHeader}
         onClick={clickHeader}>Language Builder</h1>
         <img src='../public/Language Builder Logo no text.png'></img>
         
