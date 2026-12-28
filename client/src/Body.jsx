@@ -1,10 +1,10 @@
 
 
 
-function Body( {body: BodyComponent } ){
+function Body( {body: BodyComponent, width: width } ){
 
     return (
-        <main>
+        <main style={{ height: '210px', left: width }}>
             {BodyComponent && <BodyComponent />}
         </main>
     )

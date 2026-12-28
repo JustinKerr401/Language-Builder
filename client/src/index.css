@@ -11,7 +11,6 @@ html, body, #root {
 
 main {
     position: absolute;
-    left: 300px;
     right: 0px;
     min-height: 100vh;
     padding: 10px;

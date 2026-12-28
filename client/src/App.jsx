@@ -12,14 +12,18 @@ import WordGenerator from './bodies/WordGenerator.jsx'
 import Dictionary from './bodies/Dictionary.jsx'
 
 // React jazz
-import React, { useState, useEffect, createContext } from 'react'
+import React, { useState, createContext } from 'react'
 
-// Export reference to body text
+// Export reference to body value and setter
 export const BodyContext = createContext()
+export const SetBodyContext = createContext()
 
 function App() {
 
+    // Body state variable
     const [body, setBody] = useState("Dashboard")
+    // Core component state variable
+    const [width, setWidth] = useState("300px")
 
     const bodyMap = {
         "Dashboard": Dashboard,
@@ -33,9 +37,12 @@ function App() {
 
     return (
         <>
-        <Sidebar setBody={setBody}/>
+        
+        <SetBodyContext.Provider value={setBody}>
+            <Sidebar width={width} setWidth={setWidth}/>
+        </SetBodyContext.Provider>
         <BodyContext.Provider value={body}>
-            <Body body={BodyComponent}/>
+            <Body body={BodyComponent} width={width}/>
         </BodyContext.Provider>
         </>
     );

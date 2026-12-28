@@ -1,41 +1,32 @@
+import React, { useState } from 'react'
 
+// Styles
 import './Sidebar.css'
+
+// Import 2 different states
+import LargeSidebar from './sidebars/LargeSidebar.jsx'
+import SmallSidebar from './sidebars/SmallSidebar.jsx'
 
 function Sidebar(props){
 
-    function chooseBody(event){
-        const p = event.currentTarget.querySelector("p")
-        props.setBody(prevBody => p.textContent)
+    // Sidebar state variable
+    const [sidebarState, setSidebarState] = useState("Large")
+
+    // State map
+    const stateMap = {
+        "Large": LargeSidebar,
+        "Small": SmallSidebar
     }
 
+    // Set state
+    const ProperState = stateMap[sidebarState]
+
+    // Get proper width
+    props.setWidth(oldWidth => sidebarState == "Large" ? "300px" : "66px")
+
     return (
-        <aside>
-            <h1 className='sidebar-header'>Language Builder</h1>
-            <img src='../public/Language Builder Logo no text.png'></img>
-            
-            <div>
-                <div className='sidebar-option' onClick={(event) => chooseBody(event)}>
-                    <i className="fa-solid fa-house"></i>
-                    <p>Dashboard</p>
-                </div>
-                <div className='sidebar-option' onClick={(event) => chooseBody(event)}>
-                    <i className="fa-solid fa-wave-square"></i>
-                    <p>Phoneme Library</p>
-                </div>
-                <div className='sidebar-option' onClick={(event) => chooseBody(event)}>
-                    <i className="fa-solid fa-pen-nib"></i>
-                    <p>Language Library</p>
-                </div>
-                <div className='sidebar-option' onClick={(event) => chooseBody(event)}>
-                    <i className="fa-solid fa-lightbulb"></i>
-                    <p>Word Generator</p>
-                </div>
-                <div className='sidebar-option' onClick={(event) => chooseBody(event)}>
-                    <i className="fa-solid fa-book"></i>
-                    <p>Dictionary</p>
-                </div>
-            </div>
-            
+        <aside style={{ width: props.width }}>
+            {ProperState && <ProperState setter={setSidebarState}/>}
         </aside>
     )
 

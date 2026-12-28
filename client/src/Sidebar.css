@@ -19,7 +19,12 @@ aside {
     margin-left: 10px;
 }
 
-.sidebar-option:hover {
+.sidebar-small-icon {
+    height: 60px;
+    margin-left: 10px;
+}
+
+.sidebar-option:hover, .sidebar-small-icon:hover {
     cursor: pointer;
 }
 

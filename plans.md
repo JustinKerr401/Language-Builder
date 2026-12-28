@@ -17,6 +17,8 @@ What I've done so far has given me a solid idea for what the application would l
 
 1. Sidebar + page content: How to make the sidebar shorten + expand, and how to make the rest of the webpage expand + shorten as a response (probably a useState that is edited via a button click in the sidebar, which then edits the width of the sidebar + the left of the main)
 
+I'll probably just have each variant of the web page be it's own component that the sidebar swaps between
+
 2. Phoneme Library design (A fancy library to view all info about phonemes, maybe add some)
 
 3. Language Library design (A fancy library to view all the languages, add + edit. Any editing of a language would be sprung from this page)
